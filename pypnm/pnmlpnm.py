@@ -619,12 +619,31 @@ def list2pnm(out_filename, list_3d, maxcolors, bin=True):
     ╚════════════════════╝ """
 
 
-def create_image(X, Y, Z):
-    """Create 3D nested list of X * Y * Z size filled with zeroes."""
+def create_image(X, Y, Z, cheat=True):
+    """Create 3D nested list of ``X`` * ``Y`` * ``Z`` size, filled with zeroes.
+    Addressing is ``result[y][x][z]``.
 
-    new_image = [[[0 for z in range(Z)] for x in range(X)] for y in range(Y)]
+    :param int X: image width, pixels;
+    :param int Y: image height, pixels;
+    :param int Z: number of image channels;
+    :param bool cheat: whether to use some in-row links
+        instead of fair 3D-list to speed image creation up.
+        Links ought to be replaced with pixels when processing.
+    :return: dummy image as 3D nested list of ``X`` × ``Y`` × ``Z`` size.
+        Addressing is ``list[y][x][z]``.
+    :rtype: list[list[list[int]]] or list[list[tuple[int]]].
 
-    return new_image
+    """
+
+    if cheat:
+        return [[(0,) * Z] * X for y in range(Y)]
+        # ↑ Works ca. 80 times faster than fair 3D-list comprehension below,
+        #   but creates in-row and in-pixel links, harmless for this filter.
+        #   NOTE: Can NOT be replaced with "[[[0] * Z] * X] * Y",
+        #         since the latter creates cross-row links as well.
+
+    return [[[z for z in range(Z)] for x in range(X)] for y in range(Y)]
+    # ↑ Fair 3D-list comprehension, no cheating, no cross-links, no speed gain.
 
 
 # ↑ End of 'create_image' empty nested 3D list creation

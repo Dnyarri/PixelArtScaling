@@ -1,4 +1,4 @@
-"""Multithreading patch for ``list2bin`` function of `PyPNM`_.
+"""Multithreading patch for ``list2bin`` function of `PyPNM`_ module.
 
 .. _PyPNM: https://pypi.org/project/PyPNM/"""
 

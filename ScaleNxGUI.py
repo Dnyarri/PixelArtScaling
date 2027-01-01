@@ -55,10 +55,10 @@ ScaleNx Git repositories: `ScaleNx@Github`_, `ScaleNx@Gitflic`_.
 """
 
 __author__ = 'Ilya Razmanov'
-__copyright__ = '(c) 2025-2026 Ilya Razmanov'
+__copyright__ = '(c) 2025-2027 Ilya Razmanov'
 __credits__ = 'Ilya Razmanov'
 __license__ = 'unlicense'
-__version__ = '26.10.1.34'
+__version__ = '27.1.1.34'
 __maintainer__ = 'Ilya Razmanov'
 __email__ = 'ilyarazmanov@gmail.com'
 __status__ = 'Production'
@@ -161,8 +161,10 @@ def FileNx(size, sfx):
     else:
         raise ValueError('Extension not recognized')
 
+    start = time()
     # ↓ Scaling image
     scaled_image = scaleNx(image3d, size, sfx)
+    timing = time() - start
 
     # ↓ Fixing resolution to match original print size.
     #   If no pHYs found in original, 96 ppi is assumed as original value.
@@ -199,7 +201,7 @@ def FileNx(size, sfx):
         format = [('Portable network graphics', '.png')]
         proposed_name = os.path.splitext(sourcefilename)[0] + '_{}x{}.png'.format(size, 'SFX' if sfx else '')
 
-    UIWaiting()
+    info_string.config(text='Scale{}x{} {} sec'.format(size, 'SFX' if sfx else '', round(timing, 4)))
 
     # ↓ Open export file
     resultfilename = asksaveasfilename(

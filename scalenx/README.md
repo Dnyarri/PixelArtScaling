@@ -1,4 +1,4 @@
-# Pixel art image scaling - Scale2x, Scale3x, Scale2xSFX and Scale3xSFX in pure Python
+# Pixel art image scaling - Scale2x, Scale3x, Scale2xSFX and Scale3xSFX in pure Python with free threading support
 
 ![PyPI - Python Version](https://img.shields.io/pypi/pyversions/scalenx) ![PyPI - Version](https://img.shields.io/pypi/v/scalenx)
 
@@ -24,7 +24,11 @@ Being initially created for tiny game sprite images, these algorithms appeared t
 
 Unfortunately, while specialised Scale2x and Scale3x screen renderers (*e.g.* scalers for DOS emulators) are numerous, it appears to be next to impossible to find ready-made batch processing application working with arbitrary images in common graphics formats.
 
-Therefore, due to severe demand for general purpose ScaleNx library, and apparent lack thereof, current general purpose pure Python implementation of algorithms above was developed. Current implementation does not use any third party import, and therefore is quite cross-platform and next to omnicompatible.
+Therefore, due to severe demand for general purpose ScaleNx library, and apparent lack thereof, current general purpose pure Python implementation of algorithms above was developed.
+
+Current implementation does not use any third party import, and therefore is quite cross-platform and next to omnicompatible.
+
+Current implementation provides adequate multithreading support for parallel per-row image rescaling, making image processing speed proportional to number of CPU cores available when run under free-threaded (no GIL) Python.
 
 Note that current PyPI-distributed package is intended for developers, and therefore include ScaleNx core module only.
 
@@ -32,7 +36,9 @@ For example of practical complete Python program for single and batch image resc
 
 ## Python compatibility
 
-Current ScaleNx version is maximal backward compatibility build, created specifically for PyPI distribution. While most of the development was performed using Python 3.12, comprehensive testing with other versions was carried out, and current ScaleNx module proven to work with antique **Python 3.4** ([reached end of life 18 Mar 2019](https://devguide.python.org/versions/#full-chart)) under Windows XP 32-bit ([reached extended end of support 8 Apr 2014](https://learn.microsoft.com/en-us/lifecycle/products/windows-xp)).
+Current ScaleNx version is maximal backward compatibility build, created specifically for PyPI distribution. While most of the development was performed using Python 3.12 - Python 3.14.t, comprehensive testing with other versions was carried out, and current ScaleNx module proven to work with antique **Python 3.4** ([reached end of life 18 Mar 2019](https://devguide.python.org/versions/#full-chart)) under Windows XP 32-bit ([reached extended end of support 8 Apr 2014](https://learn.microsoft.com/en-us/lifecycle/products/windows-xp)).
+
+Due to multithreading support in current ScaleNx version, it is highly recommended to use free-threaded (no GIL) Python version on multicore CPU systems whenever possible. Even on rather old notebooks ScaleNx speed is doubled when run under `python3.14t.exe` as compared to `python.exe`.
 
 ## Installation
 
@@ -40,7 +46,7 @@ Current ScaleNx version is maximal backward compatibility build, created specifi
 
 ## Usage
 
-As of version 2026.2.12.34, recommended ScaleNx module usage is:
+Module contains four scaling methods, in two implementation each (single-threaded and multithreaded). All of them, however, are easily accessible via single function:
 
 ```python
 from scalenx import scaleNx
@@ -54,18 +60,9 @@ where:
 - `bool` **`sfx`** means whether you choose ScaleNx**SFX** methods rather than classic ScaleNx;
 - **`scaled_image`** is resulting image data as `list[list[list[int]]]`.
 
-However, legacy module access (as of version 2024.11.24) still works, and for, say, Scale2x it looks like:
-
-```python
-from scalenx import scalenx
-scaled_image = scalenx.scale2x(source_image)
-```
-
-therefore no changes required for programs written using older (2024-2025) versions of ScaleNx.
-
 ## Copyright and redistribution
 
-Current Python implementation was written by [Ilya Razmanov](https://dnyarri.github.io/) and may be freely used, copied and improved. In case of making substantial improvements it's almost obligatory to share your work with the developer and lesser species.
+Current Python implementation was written by [Ilya Razmanov](https://dnyarri.github.io/) and may be freely used, copied and improved. In case of making substantial improvements sharing it with the community becomes your ethical duty, direct or implied.
 
 ## References
 

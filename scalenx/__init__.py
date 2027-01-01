@@ -10,23 +10,6 @@ Scale2x, Scale3x, Scale2xSFX and Scale3xSFX image rescaling for Python >=3.4.
 :Abstract: Current module comprise **Scale2x**, **Scale3x**, **Scale2xSFX**
     and **Scale3xSFX** image rescaling functions, implemented in pure Python.
 
-    Scale2x, Scale3x and Scale4x algorithms `[1]`_ were initially developed by
-    `Andrea Mazzoleni`_ in 2001 AD for the sole purpose of upscaling
-    low resolution screen output without introducing intermediate colors
-    (*i.e.* blur) for old DOS games emulators `[2]`_ and
-    similar narrow niche software.
-
-    Later on *ca.* 2014 AD significantly improved Scale2xSFX and Scale3xSFX
-    algorithms `[3]`_, providing better diagonals rendering, were introduced
-    for the same very specific purpose.
-
-    While screen scalers, based on algorithms above, are numerous,
-    general purpose image rescaling wants still seem to be unsupplied.
-
-    Due to severe demand for general purpose ScaleNx library,
-    and apparent lack thereof, current general purpose pure Python
-    `ScaleNx`_ implementation was developed.
-
 Usage
 -----
 
@@ -37,9 +20,13 @@ Usage
 
 where:
 
+- .. function:: scaleNx(source_image, n, sfx):
+  return image as list[list[list[int]]] of rows of pixels of channels,
+  scaled ``n`` times with either SFX or classic ScaleNx methods.
+
 - **``source_image``**: source image 3D nested list;
-        coordinate system match Photoshop, *i.e.* origin is top left corner,
-        channels order is LA or RGBA from 0 to top;
+  coordinate system match Photoshop, *i.e.* origin is top left corner,
+  channels order is LA or RGBA from 0 to top;
 - **``n``**: choice between Scale2* and Scale3* methods:
     - ``n=2``: Scale2x or Scale2xSFX;
     - ``n=3``: Scale3x or Scale3xSFX;
@@ -51,14 +38,46 @@ where:
 .. note:: Function name **``scaleNx``** must contain capital **N**
     to avoid confusion with legacy file/module names.
 
+Auxiliary function:
+
+.. function:: scalenx_nogil():
+    return bool whether current module recognizes current Python as
+    free-threaded (no GIL).
+
 Compatibility info
 ------------------
 
 Current version is extended compatibility one,
 proven to work with CPython 3.4 and above.
 
+Due to adequate multithreading support in current ScaleNx version,
+it is highly recommended to use free-threaded (no GIL) Python version
+on multicore CPU systems whenever possible.
+
+.. note:: Decision on using multithreaded or single-threaded code is based
+    on Python GIL support status, not on your hardware CPU number.
+    It is assumed that you are unlikely to run modern free-threaded Python
+    on antique single core hardware.
+
 Copyright and redistribution
 ----------------------------
+
+Scale2x, Scale3x and Scale4x algorithms `[1]`_ were initially developed by
+`Andrea Mazzoleni`_ in 2001 AD for the sole purpose of upscaling
+low resolution screen output without introducing intermediate colors
+(*i.e.* blur) for old DOS games emulators `[2]`_ and
+similar narrow niche software.
+
+Later on *ca.* 2014 AD significantly improved Scale2xSFX and Scale3xSFX
+algorithms `[3]`_, providing better diagonals rendering, were introduced
+for the same very specific purpose.
+
+While screen scalers, based on algorithms above, are numerous,
+general purpose image rescaling wants still seem to be unsupplied.
+
+Due to severe demand for general purpose ScaleNx library,
+and apparent lack thereof, current general purpose pure Python
+`ScaleNx`_ implementation was developed.
 
 Current Python `ScaleNx`_ implementation is developed by
 Ilya Razmanov (hereinafter referred to as "the Developer"), based on
@@ -115,18 +134,33 @@ ScaleNx source repositories, both module and main application: `ScaleNx@Github`_
 """
 
 __author__ = 'Ilya Razmanov'
-__copyright__ = '(c) 2024-2026 Ilya Razmanov'
+__copyright__ = '(c) 2024-2027 Ilya Razmanov'
 __credits__ = 'Ilya Razmanov'
 __license__ = 'unlicense'
-__version__ = '2026.8.6.34'
+__version__ = '2027.1.1.34'
 __maintainer__ = 'Ilya Razmanov'
 __email__ = 'ilyarazmanov@gmail.com'
 __status__ = 'Production'
 __all__ = ['scaleNx']
 
-from .scalenx import scale2x, scale3x
-from .scalenxsfx import scale2x as scale2xsfx
-from .scalenxsfx import scale3x as scale3xsfx
+
+def scalenx_nogil():
+    """Detect whether ScaleNx identify current Python as free-threaded."""
+    try:
+        from sys import _is_gil_enabled
+        return not _is_gil_enabled()
+    except ImportError:
+        return False
+
+
+if scalenx_nogil():
+    from .scalenxmt import scale2x, scale3x
+    from .scalenxsfxmt import scale2x as scale2xsfx
+    from .scalenxsfxmt import scale3x as scale3xsfx
+else:
+    from .scalenx import scale2x, scale3x
+    from .scalenxsfx import scale2x as scale2xsfx
+    from .scalenxsfx import scale3x as scale3xsfx
 
 
 def scaleNx(source_image, n, sfx):
