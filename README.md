@@ -14,6 +14,10 @@ Apparently algorithms appear to be useful for scaling up grey text scans with lo
 
 Currently **Scale2x** (aka AdvMAME2x), **Scale3x** (aka AdvMAME3x), **Scale2xSFX** and **Scale3xSFX** methods are implemented.
 
+Current implementation does not use any third party import, and therefore is quite cross-platform and next to omnicompatible.
+
+Current implementation provides adequate multithreading support, making image scaling speed proportional to number of CPU cores available when run under free-threaded (no GIL) Python.
+
 ## Programs
 
 [**ScaleNxGUI.py**](https://github.com/Dnyarri/PixelArtScaling/blob/main/ScaleNxGUI.py) is a common shell joining together image formats reading/writing and image rescaling modules. Program provides suitable GUI to access both single file and batch files processing.
@@ -52,7 +56,7 @@ Currently **Scale2x** (aka AdvMAME2x), **Scale3x** (aka AdvMAME3x), **Scale2xSFX
 > Programs are written entirely on Python, using image representation as list of lists of lists.
 > While this representation is logical for human understanding, Python processing of this is slow.
 > Moreover, programs contain lists reshaping for PNG I/O purposes, also performed using Python native means only.
-> As a result, programs are slow but quite compatible with anything capable of running Python, and don't require large external packages causing version conflicts.
+> As a result, programs are quite compatible with anything capable of running Python, and don't require large external packages causing version conflicts.
 
 ## Developers info: Module usage
 
@@ -69,13 +73,6 @@ where:
 - `int` **`n`** value should be either **`2`** or **`3`**, meaning the choice between Scale**2**\* and Scale**3**\* methods;
 - `bool` **`sfx`** means whether you choose ScaleNx**SFX** methods rather than classic ScaleNx;
 - **`scaled_image`** is resulting image data as `list[list[list[int]]]`.
-
-However, legacy module access (as of version 2024.02.24) still works, and for, say, Scale3xSFX it looks like:
-
-```python
-from scalenx import scalenxsfx
-scaled_image = scalenxsfx.scale3x(source_image)
-```
 
 ## References
 

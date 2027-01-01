@@ -62,16 +62,15 @@ ScaleNx Git repositories: `ScaleNx@Github`_, `ScaleNx@Gitflic`_.
 """
 
 __author__ = 'Ilya Razmanov'
-__copyright__ = '(c) 2025-2026 Ilya Razmanov'
+__copyright__ = '(c) 2025-2027 Ilya Razmanov'
 __credits__ = 'Ilya Razmanov'
 __license__ = 'unlicense'
-__version__ = '26.11.7.17'
+__version__ = '27.1.1.1'
 __maintainer__ = 'Ilya Razmanov'
 __email__ = 'ilyarazmanov@gmail.com'
 __status__ = 'Production'
 
 import argparse
-from copy import deepcopy
 from pathlib import Path
 from random import randbytes  # Used for random icon only
 from time import ctime, time
@@ -282,7 +281,7 @@ def GetSource(event=None) -> None:
 
     # ↓ Creating deep copy of source 3D list
     #   to avoid accumulating repetitive filtering.
-    result_image = deepcopy(source_image)
+    result_image = [[[channel for channel in pixel] for pixel in row] for row in source_image]
 
     """ ┌───────────────┐
         │ Viewing image │
@@ -727,7 +726,7 @@ parser.add_argument('-c', '--classic', action='store_true', default=False, help=
 args = parser.parse_args()
 makeup = args.makeup
 """Whether to use modular dialog."""
-makeup = not args.classic
+makeup = not args.classic  # makes modular UI default
 
 
 """ ╔═══════════╗
@@ -735,12 +734,11 @@ makeup = not args.classic
     ╚═══════════╝ """
 sortir = Tk()
 """Main dialog window."""
-icon_path = Path(__file__).resolve().parent / '32.ico'
-icon_photo = PhotoImage(data='P6\n3 3\n255\n'.encode(encoding='ascii') + randbytes(3 * 3 * 3))
+icon_path = Path(__file__).resolve().parent / '32vi.ico'
 if icon_path.exists():
     sortir.iconbitmap(icon_path)
 else:
-    sortir.iconphoto(True, icon_photo)
+    sortir.iconphoto(True, PhotoImage(data='P6\n3 3\n255\n'.encode(encoding='ascii') + randbytes(3 * 3 * 3)))
 sortir.title(product_name)
 
 whoever = sortir

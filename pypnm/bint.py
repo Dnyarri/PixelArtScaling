@@ -1,4 +1,4 @@
-"""Multithreading patch for ``list2bin`` function of `PyPNM`_.
+"""Multithreading patch for ``list2bin`` function of `PyPNM`_ module.
 
 .. _PyPNM: https://github.com/Dnyarri/PyPNM"""
 
@@ -6,7 +6,7 @@ import array
 from concurrent.futures import ThreadPoolExecutor
 
 
-def list2bin(list_3d, maxcolors, show_chessboard=False):
+def list2bin(list_3d: list[list[list[int]]], maxcolors: int, show_chessboard: bool = False) -> bytes:
     """Convert nested image data list to PGM P5 or PPM P6 bytes in memory.
 
     :param list_3d: image as list (image) of lists (rows) of lists (pixels)
@@ -15,8 +15,8 @@ def list2bin(list_3d, maxcolors, show_chessboard=False):
     :param int maxcolors: maximal color value per channel for current image,
         either 255, or 65535;
     :param bool show_chessboard: if set ``True`` and alpha channel exist,
-        render preview against chessboard, otherwise skip alpha;
-    :return: PNM-like object in memory.
+        render preview against chessboard, otherwise skip alpha.
+    :return: PNM-like bytes object in memory.
     :rtype: bytes
 
     """

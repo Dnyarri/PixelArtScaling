@@ -82,7 +82,8 @@ Copyright and redistribution
 
 Written by Ilya Razmanov (https://dnyarri.github.io) to facilitate developing
 image editing programs in Python by simplifying displaying image-like data
-with Tkinter ``PhotoImage`` class, and providing support for PPM/PGM files.
+with Tkinter ``PhotoImage`` class, and providing reading/writing support for 
+PPM/PGM files as well.
 
 Module is supposed to be used and redistributed freely, and modified at will.
 
@@ -114,10 +115,10 @@ References:
 """
 
 __author__ = 'Ilya Razmanov'
-__copyright__ = '(c) 2024-2026 Ilya Razmanov'
+__copyright__ = '(c) 2024-2027 Ilya Razmanov'
 __credits__ = 'Ilya Razmanov'
 __license__ = 'unlicense'
-__version__ = '3.34.24.314'  # 24 Oct 2026
+__version__ = '3.37.1.314'  # 1 Jan 2027
 __maintainer__ = 'Ilya Razmanov'
 __email__ = 'ilyarazmanov@gmail.com'
 __status__ = 'Production'
@@ -125,16 +126,19 @@ __all__ = ['list2bin', 'list2pnm', 'pnm2list']
 
 from .pnmlpnm import list2pnm, pnm2list
 
-try:
-    from sys import _is_gil_enabled
 
-    if _is_gil_enabled():
-        SUBVERSION = 'ST'
-        from .pnmlpnm import list2bin
-    else:
-        SUBVERSION = 'MT'
-        from .bint import list2bin
+def pypnm_nogil() -> bool:
+    """Whether PyPNM identify current Python as free-threaded."""
+    try:
+        from sys import _is_gil_enabled
+        return not _is_gil_enabled()
+    except ImportError:
+        return False
 
-except ImportError:
+
+if pypnm_nogil():
+    SUBVERSION = 'MT'
+    from .bint import list2bin
+else:
     SUBVERSION = 'ST'
     from .pnmlpnm import list2bin

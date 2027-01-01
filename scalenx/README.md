@@ -1,4 +1,4 @@
-# Pixel art image scaling - Scale2x, Scale3x, Scale2xSFX and Scale3xSFX in pure Python
+# Pixel art image scaling - Scale2x, Scale3x, Scale2xSFX and Scale3xSFX in pure Python with free threading support
 
 ## Overview
 
@@ -22,13 +22,19 @@ Being initially created for tiny game sprite images, these algorithms appeared t
 
 Unfortunately, while specialised Scale2x and Scale3x screen renderers (*e.g.* scalers for DOS emulators) are numerous, it appears to be next to impossible to find ready-made batch processing application working with arbitrary images in common graphics formats.
 
-Therefore, due to severe demand for general purpose ScaleNx library, and apparent lack thereof, current general purpose pure Python implementation of algorithms above was developed. Current implementation does not use any import, neither Python standard nor third party, and therefore is quite cross-platform and next to omnicompatible.
+Therefore, due to severe demand for general purpose ScaleNx library, and apparent lack thereof, current general purpose pure Python implementation of algorithms above was developed.
+
+Current implementation does not use any third party import, and therefore is quite cross-platform and next to omnicompatible.
+
+Current implementation provides adequate multithreading support, making image scaling speed proportional to number of CPU cores available when run under free-threaded (no GIL) Python.
 
 Note that current wheel package is intended for developers, and therefore include ScaleNx core module only. For example of practical Python program utilizing this module, with Tkinter GUI, multiprocessing *etc.*, please visit [ScaleNx at Github](https://github.com/Dnyarri/PixelArtScaling) (PNG support in this program is based on [PyPNG](https://gitlab.com/drj11/pypng "Pure Python module for reading and writing PNG image files"), and PPM and PGM support - on [PyPNM](https://pypi.org/project/PyPNM/  "Pure Python module for reading, displaying and writing PPM and PGM image files"), both of the above being pure Python modules with excellent backward compatibility as well).
 
 ## Python compatibility
 
 Current distribution is **ScaleNx main branch** build, proven to work with Python 3.10 and above.
+
+Due to adequate multithreading support in current ScaleNx version, it is highly recommended to use free-threaded (no GIL) Python version on multicore CPU systems whenever possible.
 
 For a Python 3.4 compatible version, please refer to [ScaleNx for Python 3.4 branch](https://github.com/Dnyarri/PixelArtScaling/tree/py34 "ScaleNx for Python 3.4 and above").
 
@@ -53,15 +59,6 @@ where:
 - `int` **`n`** value should be either **`2`** or **`3`**, meaning the choice between Scale**2**\* and Scale**3**\* methods;
 - `bool` **`sfx`** means whether you choose ScaleNx**SFX** methods rather than classic ScaleNx;
 - **`scaled_image`** is resulting image data as `list[list[list[int]]]`.
-
-However, legacy module access (as of version 2024.11.24) still works, and for, say, Scale2x it looks like:
-
-```python
-from scalenx import scalenx
-scaled_image = scalenx.scale2x(source_image)
-```
-
-therefore no changes required for programs written using older (2024-2025) versions of ScaleNx.
 
 ## Copyright and redistribution
 

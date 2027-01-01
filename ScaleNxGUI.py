@@ -40,7 +40,7 @@ added to GUI; preferences may be saved/loaded to/from file.
 
 26.05.09.09 Internal GUI code changes to facilitate further development.
 
-26.6.12.6   Works with updated optimized modules.
+27.1.1.1    ScaleNx module updated to add multithreading.
 
 ----
 Main site: `The Toad's Slimy Mudhole`_
@@ -60,10 +60,10 @@ ScaleNx Git repositories: `ScaleNx@Github`_, `ScaleNx@Gitflic`_.
 """
 
 __author__ = 'Ilya Razmanov'
-__copyright__ = '(c) 2025-2026 Ilya Razmanov'
+__copyright__ = '(c) 2025-2027 Ilya Razmanov'
 __credits__ = 'Ilya Razmanov'
 __license__ = 'unlicense'
-__version__ = '26.10.26.10'
+__version__ = '27.1.1.1'
 __maintainer__ = 'Ilya Razmanov'
 __email__ = 'ilyarazmanov@gmail.com'
 __status__ = 'Production'
@@ -167,8 +167,10 @@ def FileNx(size: int, sfx: bool) -> None:
     else:
         raise ValueError('Extension not recognized')
 
+    start = time()
     # ↓ Scaling image
     scaled_image = scaleNx(image3d, size, sfx)
+    timing = time() - start
 
     # ↓ Fixing resolution to match original print size.
     #   If no pHYs found in original, 96 ppi is assumed as original value.
@@ -216,8 +218,8 @@ def FileNx(size: int, sfx: bool) -> None:
     else:
         format = [('Portable network graphics', '.png')]
         proposed_name = f'{Path(sourcefilename).stem}_{size}x{"SFX" if sfx else ""}.png'
-
-    UIWaiting()
+    
+    info_string.config(text=f'Scale{size}x{'SFX' if sfx else ''} {round(timing, 4)} sec')
 
     # ↓ Open export file
     resultfilename = asksaveasfilename(
